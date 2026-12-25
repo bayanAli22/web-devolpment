@@ -24,10 +24,7 @@
 
 
   <link href='https://fonts.googleapis.com/css?family=Rubik' rel='stylesheet'>
-  <script src="https://unpkg.com/js-confetti"></script>
   <script src="https://cdn.jsdelivr.net/npm/js-confetti@latest/dist/js-confetti.browser.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.3.2/index.min.js"></script>
-  <script src="confettiTrigger.js"></script>
   <script src="js/cal.js"></script>
 
 
@@ -59,7 +56,7 @@
       <% if ( !isAuth) { %>
         <!-- if the user did not log in (Not authorized) 
                       display the Login button -->
-        <a href="/Login"><button id="login-btn" value="logout">Log Out</button></a>
+        <a href="/login"><button id="login-btn" value="login">Log In</button></a>
 
         <% } else { %>
           <!-- if the user logged in (Authorized) change the login button to the profile button -->

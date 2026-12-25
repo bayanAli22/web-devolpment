@@ -13,7 +13,7 @@ const newSession = (app, connectionPath) => {
 
     app.use(
         session({
-            secret: '2024 CS graduates',
+            secret: process.env.SESSION_SECRET || 'dev-only-change-me',
             resave: false,
             saveUninitialized: false,
             store: store,

@@ -2,6 +2,7 @@ const inputs = document.querySelectorAll(".input-field");
 const toggle_btn = document.querySelectorAll(".toggle");
 const main = document.querySelector("main");
 const bullets = document.querySelectorAll(".bullets span");
+const images = document.querySelectorAll(".image");
 
 // for slider style
 inputs.forEach((inp) => {

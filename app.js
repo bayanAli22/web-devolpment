@@ -1,27 +1,41 @@
 const express = require('express');
-const bodyParser = require('body-parser');
+const crypto = require('crypto');
 const app = express();
-
-app.use(bodyParser.urlencoded({ extended: true }));
-app.use(bodyParser.json());
 
 app.use(express.static('views'));
 app.use(express.urlencoded({ extended: true }))
-app.use(express.json({ extended: true }))
+app.use(express.json())
 
 app.set('view engine', 'ejs')
 
 const mongoose = require('mongoose')
 mongoose.set('strictQuery', true);
 
+// Hash passwords with Node's built-in scrypt (no extra dependency).
+// Stored format: scrypt:<salt>:<hash>
+function hashPassword(password) {
+    const salt = crypto.randomBytes(16).toString('hex');
+    const hash = crypto.scryptSync(password, salt, 64).toString('hex');
+    return `scrypt:${salt}:${hash}`;
+}
+function verifyPassword(password, stored) {
+    if (!stored || !stored.startsWith('scrypt:')) {
+        // Legacy plaintext password from before hashing was added.
+        return { ok: stored === password, legacy: true };
+    }
+    const [, salt, hash] = stored.split(':');
+    const candidate = crypto.scryptSync(password, salt, 64);
+    return { ok: crypto.timingSafeEqual(candidate, Buffer.from(hash, 'hex')), legacy: false };
+}
+
 //Connect to Mongo DB 
 const connectionPath = 'mongodb://127.0.0.1/usersDB';
 let db = mongoose.connect(connectionPath, { useNewUrlParser: true }, (err) => {
 
     if (err) {
-        console.log("failed to conneect", err)
+        console.log("failed to connect", err)
     } else {
-        console.log('connected to db succcesfuly...')
+        console.log('connected to db successfully...')
     }
 })
 //import the user and session collections
@@ -64,11 +78,15 @@ app.post('/login', (req, res) => {
             if (user) {
                 // check the password match
                 const password = req.body.password;
-                const isMatch = user.password === password;
+                const { ok: isMatch, legacy } = verifyPassword(password, user.password);
 
                 // if password matches
                 if (isMatch) {
                     console.log("correct password");
+                    if (legacy) { // upgrade legacy plaintext password to a hash
+                        user.password = hashPassword(password);
+                        user.save(() => {});
+                    }
                     req.session.userEmail = req.body.email;  // <-- Store the email in the session here
                     req.session.Authenticated = true;
                     res.redirect(`/main`);
@@ -103,7 +121,7 @@ app.post('/login', (req, res) => {
             firstname: req.body.firstname,
             lastname: req.body.lastname,
             email: req.body.email,
-            password: req.body.password,
+            password: hashPassword(req.body.password),
             weight: req.body.weight,
             height: req.body.height,
             calories: req.body.calories,
@@ -115,7 +133,7 @@ app.post('/login', (req, res) => {
 
             // if user exists print error message
             if (user) {
-                const message = 'email already exsists';
+                const message = 'email already exists';
                 res.render('login', { login_error_message: '', signup_error_message: message });
             }
 
@@ -130,13 +148,13 @@ app.post('/login', (req, res) => {
                     } //end if
 
                     else {
-                        console.log("error occured while saving the user", error);
+                        console.log("error occurred while saving the user", error);
                     } //end else
 
                 }) //end save
             }
 
-            // if there is an error occured while searching for the user
+            // if there is an error occurred while searching for the user
             if (error) {
                 console.error('Error finding user:', error);
             } //end if
