@@ -49,7 +49,7 @@
             <% if ( !isAuth) { %>
                 <!-- if the user did not log in (Not authorized) 
                       display the Login button -->
-                <a href="/Login"><button id="login-btn" value="logout">Log Out</button></a>
+                <a href="/login"><button id="login-btn" value="login">Log In</button></a>
 
                 <% } else { %>
                     <!-- if the user logged in (Authorized)
@@ -67,7 +67,7 @@
     <main> <!--start main-->
 
         <div class="box"> <!--class box the big one-->
-            <img src="https://bootdey.com/img/Content/avatar/avatar1.png" alt class="profile_img">
+            <img src="https://bootdey.com/img/Content/avatar/avatar1.png" alt="Profile picture" class="profile_img">
         </div>
             <div class="box" style="width: 70%;  padding-left: 500px; height: 400px; background-color: #cddbe2;">
                 <!-- Account details card-->
@@ -96,7 +96,7 @@
                                 <!-- Form Group (email address)-->
                            <div class="mb-3">
                              <label class="small mb-1" for="inputEmailAddress"><h5>Email Address</h5></label>
-                             <input style="font-size: medium;" class="form-control" id="inputEmailAddress" type="email" value="<%= user.email %>" readonly>
+                             <input style="font-size: medium;" class="form-control" id="inputEmailAddress" name="inputEmailAddress" type="email" value="<%= user.email %>" readonly>
                          </div>
                            </div>
                             <!-- Form Row -->
